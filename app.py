@@ -4,7 +4,15 @@ import os
 from datetime import datetime
 
 from database import add_user
-from voice_listener import listen_secret_code
+# from voice_listener import listen_secret_code
+try:
+    from voice_listener import listen_secret_code
+    VOICE_AVAILABLE = True
+except Exception:
+    VOICE_AVAILABLE = False
+
+    def listen_secret_code():
+        return False
 from camera_live import start_camera
 from sms_sender import send_sms
 from streamlit_geolocation import streamlit_geolocation
@@ -405,22 +413,25 @@ elif menu == "📷 AI Surveillance":
 ## -------------------------
 # Voice
 # -------------------------
-
 elif menu == "🎤 Voice Protection":
 
     st.header("🎤 Secret Voice Security")
 
-    if st.button("🎙 Start Listening"):
+    if not VOICE_AVAILABLE:
+        st.warning(
+            "⚠ Voice Protection is not available on Render because the server does not have microphone support."
+        )
+    else:
+        if st.button("🎙 Start Listening"):
 
-        with st.spinner("AI Listening..."):
-            result = listen_secret_code()
+            with st.spinner("AI Listening..."):
+                result = listen_secret_code()
 
-        if result:
-            send_sms()
-            st.success("🚨 Secret Code Detected")
-
-        else:
-            st.error("No Secret Code Found")
+            if result:
+                send_sms()
+                st.success("🚨 Secret Code Detected")
+            else:
+                st.error("No Secret Code Found")
 
 
 
